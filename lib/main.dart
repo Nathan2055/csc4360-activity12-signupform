@@ -92,26 +92,6 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: 16),
 
-              // Avatar Field
-              DropdownMenu<IconLabel>(
-                controller: _iconController,
-                enableFilter: false,
-                requestFocusOnTap: true,
-                leadingIcon: Icon(_selectedIcon?.icon),
-                label: const Text('Avatar'),
-                inputDecorationTheme: const InputDecorationTheme(
-                  filled: true,
-                  contentPadding: EdgeInsets.symmetric(vertical: 5.0),
-                ),
-                onSelected: (IconLabel? icon) {
-                  setState(() {
-                    _selectedIcon = icon;
-                  });
-                },
-                dropdownMenuEntries: IconLabel.entries,
-              ),
-              const SizedBox(height: 16),
-
               // Password Field
               TextFormField(
                 controller: _passwordController,
@@ -159,6 +139,25 @@ class _SignupPageState extends State<SignupPage> {
                 },
               ),
               const SizedBox(height: 24),
+
+              // Avatar Field
+              DropdownMenu<IconLabel>(
+                controller: _iconController,
+                enableFilter: false,
+                requestFocusOnTap: true,
+                leadingIcon: Icon(_selectedIcon?.icon),
+                label: const Text('Avatar'),
+                inputDecorationTheme: const InputDecorationTheme(
+                  border: OutlineInputBorder(),
+                ),
+                onSelected: (IconLabel? icon) {
+                  setState(() {
+                    _selectedIcon = icon;
+                  });
+                },
+                dropdownMenuEntries: IconLabel.entries,
+              ),
+              const SizedBox(height: 16),
 
               // Sign Up Button
               ElevatedButton(
@@ -208,13 +207,13 @@ class ConfirmScreen extends StatelessWidget {
     Widget avatarSpacingTemplate = const SizedBox(height: 24);
 
     if (selectedIcon?.label == 'Smiley Face') {
-      avatar = Icon(Icons.sentiment_satisfied_outlined);
+      avatar = Icon(Icons.sentiment_satisfied_outlined, size: 128);
       avatarSpacing = avatarSpacingTemplate;
     } else if (selectedIcon?.label == 'Rocket') {
-      avatar = Icon(Icons.rocket);
+      avatar = Icon(Icons.rocket, size: 128);
       avatarSpacing = avatarSpacingTemplate;
     } else if (selectedIcon?.label == 'Paw Print') {
-      avatar = Icon(Icons.pets);
+      avatar = Icon(Icons.pets, size: 128);
       avatarSpacing = avatarSpacingTemplate;
     }
 
