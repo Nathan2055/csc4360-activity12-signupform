@@ -99,6 +99,9 @@ class _SignupPageState extends State<SignupPage> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
+                  if (_confirmPasswordController.text != value) {
+                    return 'Passwords do not match';
+                  }
                   if (value == null || value.isEmpty) {
                     return 'Please enter a password';
                   }
