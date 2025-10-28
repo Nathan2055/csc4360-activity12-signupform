@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collection/collection.dart';
 
 void main() {
   runApp(const MyApp());
@@ -31,6 +32,8 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  final TextEditingController _iconController = TextEditingController();
+  IconLabel? _selectedIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +92,26 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: 16),
 
+              // Avatar Field
+              DropdownMenu<IconLabel>(
+                controller: _iconController,
+                enableFilter: false,
+                requestFocusOnTap: true,
+                leadingIcon: Icon(_selectedIcon?.icon),
+                label: const Text('Avatar'),
+                inputDecorationTheme: const InputDecorationTheme(
+                  filled: true,
+                  contentPadding: EdgeInsets.symmetric(vertical: 5.0),
+                ),
+                onSelected: (IconLabel? icon) {
+                  setState(() {
+                    _selectedIcon = icon;
+                  });
+                },
+                dropdownMenuEntries: IconLabel.entries,
+              ),
+              const SizedBox(height: 16),
+
               // Password Field
               TextFormField(
                 controller: _passwordController,
@@ -143,8 +166,10 @@ class _SignupPageState extends State<SignupPage> {
                   if (_formKey.currentState!.validate()) {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) =>
-                            ConfirmScreen(username: _nameController.text),
+                        builder: (_) => ConfirmScreen(
+                          username: _nameController.text,
+                          selectedIcon: _selectedIcon,
+                        ),
                       ),
                     );
                   }
@@ -168,11 +193,31 @@ class _SignupPageState extends State<SignupPage> {
 
 class ConfirmScreen extends StatelessWidget {
   final String username;
+  final IconLabel? selectedIcon;
 
-  const ConfirmScreen({super.key, required this.username});
+  const ConfirmScreen({
+    super.key,
+    required this.username,
+    required this.selectedIcon,
+  });
 
   @override
   Widget build(BuildContext context) {
+    Widget avatar = Container();
+    Widget avatarSpacing = Container();
+    Widget avatarSpacingTemplate = const SizedBox(height: 24);
+
+    if (selectedIcon?.label == 'Smiley Face') {
+      avatar = Icon(Icons.sentiment_satisfied_outlined);
+      avatarSpacing = avatarSpacingTemplate;
+    } else if (selectedIcon?.label == 'Rocket') {
+      avatar = Icon(Icons.rocket);
+      avatarSpacing = avatarSpacingTemplate;
+    } else if (selectedIcon?.label == 'Paw Print') {
+      avatar = Icon(Icons.pets);
+      avatarSpacing = avatarSpacingTemplate;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Account created!'),
@@ -182,6 +227,8 @@ class ConfirmScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            avatar,
+            avatarSpacing,
             Text(
               'Welcome, $username!',
               style: Theme.of(context).textTheme.titleLarge,
@@ -191,4 +238,27 @@ class ConfirmScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// Define dropdown menu for avatar selection
+typedef IconEntry = DropdownMenuEntry<IconLabel>;
+
+enum IconLabel {
+  smiley('Smiley Face', Icons.sentiment_satisfied_outlined),
+  rocket('Rocket', Icons.rocket),
+  pawprint('Paw Print', Icons.pets);
+
+  const IconLabel(this.label, this.icon);
+  final String label;
+  final IconData icon;
+
+  static final List<IconEntry> entries = UnmodifiableListView<IconEntry>(
+    values.map<IconEntry>(
+      (IconLabel icon) => IconEntry(
+        value: icon,
+        label: icon.label,
+        leadingIcon: Icon(icon.icon),
+      ),
+    ),
+  );
 }
